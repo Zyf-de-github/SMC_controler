@@ -6,7 +6,7 @@ main();
 % 基础滑模控制 (SMC) 仿真
 function main()
     %% 参数设置
-    T = 5;             % 仿真总时长 (秒)
+    T = 3;             % 仿真总时长 (秒)
     dt = 0.001;         % 仿真步长 (秒)
     
     
@@ -16,38 +16,47 @@ function main()
                         % 3:变频变幅阶跃信号
                         % 4:方波阶跃测试信号
     
-    switch_filter = 1;  % 0:滤波器关
+    switch_filter = 0;  % 0:滤波器关
                         % 1:滤波器开
     
-    switch_force = 1;   % 0:外部扰动力关
+    switch_force = 0;   % 0:外部扰动力关
                         % 1:外部扰动力开
 
-    switch_compare = 1; % 0:关闭PID对比
+    switch_compare = 0; % 0:关闭PID对比
                         % 1:开启PID对比
     
-    switch_debuge = 0;  % 0:定性分析跟踪效果
+    switch_debuge = 1;  % 0:定性分析跟踪效果
                         % 1:定量对比各个sigma逼近、向函数运动等内容
     
     % 基本参数
-    c=10;               % 滑模面参数 (决定了滑模运动时的收敛速度)，对应现实的转动惯量                 
-    L=20;               % 切换增益 (必须大于扰动的最大上界 L)     
+    c=6;               % 滑模面参数 (决定了滑模运动时的收敛速度)，对应现实的转动惯量                 
+    L=9;               % 切换增益 (必须大于扰动的最大上界 L)     
     alpha=4;            % 人为设计的收敛速度         
-    width=0.05;         % 边界层厚度 (用于平滑 sign 函数，防止仿真发散)
+    width=0.02;         % 边界层厚度 (用于平滑 sign 函数，防止仿真发散)
     
     % 滤波器参数
     wn = 50;           % 自然频率
     zeta = 0.85;          % 阻尼比
     
-    % 物理配置（阶梯测试用）
-    J_real = 1.4;      % 真实惯量（控制器始终按 J=1 设计）
-    b_visc = 0.8;      % 粘滞阻尼系数
-    F_c    = 2.0;      % 库仑摩擦力矩
-    u_max  = 4000;     % 执行器力矩上限
+    %% ===== 电机与负载（真实参数）=====
+    T_peak  = 7.0;                 % N·m 峰值转矩
+    n_max   = 200;                 % rpm 空载转速
+    w_max   = n_max*2*pi/60;       % 20.944 rad/s
+
+    J0      = 0.02;                 % kg·m² 标称惯量（控制器用）
+    J_real  = 0.02;                 % kg·m² 真实惯量（失配测试改成 0.28）
+    T_c     = 0.1;                 % N·m 库仑摩擦
+    b_visc  = 0.005;                % N·m·s/rad 粘滞
+    d_amp   = 1.5;                 % N·m 扰动峰值
+
+    % 以下为控制器内部使用的"加速度量"（rad/s²），全部由上面推导
+    a_max  = (T_peak - T_c)/J0;    % 33.0
+    d_acc  = d_amp/J0;             % 7.5   ← L 必须大于它
 
     %% PID对比参数
-    Kp_PID    = 2000;
-    Ki_PID    = 0;
-    Kd_PID    = 50;
+    Kp_PID    = 4000;
+    Ki_PID    = 20;
+    Kd_PID    = 150;
     z_PID     = 0;      % 积分器状态
     z_PID_max = 2.0;    % 积分限幅（抗饱和）
 
@@ -115,21 +124,49 @@ function main()
     u2_ISMC=0;                                  % u2中间变量，用于让滑模面趋近于0的力矩
     z_ISMC=0;                                   % u2的积分中间量
     
+
+
+
+
+
+
     % HONFITSMC
+    % b_HON=1;
+    % L_HON=L;
+    % n_HON=4; % 正参数
+    % c_HON=6;
+    % lambda1_HON=6;% 正参数
+    % lambda2_HON=2;% 正参数
+    % e_HON=0.8; % 0<e<1;
+    % u0_HON=16;% >0 正比于c_HON
+    % b0_HON=2;% >0
+    % c0_HON=0.8; % 0<c0<1
+    % func_HON_temp=0; % 中间变量
+    % err_spd_last_HON=0; % 中间变量
+
+    % 1、
+    u0_HON=200;% >0 收敛时间与u0呈反比
+    b0_HON=9;% >0 收敛时间与b0呈正比
+
+    % 2、
+    L_HON=100;
+    n_HON=0.3; % 正参数
+    lambda1_HON=0.5;% 正参数
+    lambda2_HON=0.1;% 正参数
+    c_HON=10; %类似于PID的D
+
     b_HON=1;
-    L_HON=L;
-    n_HON=80; % 正参数
-    c_HON=15;
-    lambda1_HON=20;% 正参数
-    lambda2_HON=15;% 正参数
     e_HON=0.8; % 0<e<1;
-    u0_HON=200;% >0 正比于c_HON
-    b0_HON=20;% >0
     c0_HON=0.8; % 0<c0<1
+    v_env = w_max; %由最大空载转速计算的力矩上限
     func_HON_temp=0; % 中间变量
     err_spd_last_HON=0; % 中间变量
-   
     
+
+
+
+
+
     % STASMC参数
     C_STA = 60;                 % 总扰动的上界
     width_STA = width;          % 边界层厚度 (用于平滑 sign 函数，防止仿真发散)
@@ -189,6 +226,9 @@ function main()
     history_u  = zeros(1, T/dt);    % 激励相应
     history_f  = zeros(1, T/dt);    % 阻力
     history_t  = 0:dt:T-dt;         % 时间t
+    history_u_compare      = zeros(1, T/dt);
+    history_ulim           = zeros(1, T/dt);
+    history_ulim_compare   = zeros(1, T/dt);
     
     %% 主循环数据处理代码
     for k = 1:length(history_t)
@@ -199,7 +239,7 @@ function main()
             exp_pos = sin(t) + sin(t*2) + sin(t*3);
         elseif(switch_track==2)
             % 正弦阶跃
-            period = 1/3;
+            period = 1;
             range = 1;
             t_mod = mod(t + period/2, period) - period/2;   % [-period/2, period/2)
             exp_pos = range * sin(pi * t_mod / period);         % 缩放：端点对应 ±π/2
@@ -225,8 +265,8 @@ function main()
             exp_pos = range * sin(pi * t_mod / period);         % 缩放：端点对应 ±π/2
         elseif(switch_track==4)
             % 阶跃序列（专用于收敛时间统计）
-            step_times = [T/4, 2*T/4, 3*T/4, T];
-            step_vals  = [1.0, 0.0, 1.0, 0.0];   % 每段幅值 1 m
+            step_times = [T/8, 2*T/8, 3*T/8, 4*T/8, 5*T/8, 6*T/8, 7*T/8, T];
+            step_vals  = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0];   % 每段幅值 1 m
             exp_pos = 0;
             for i = 1:numel(step_times)
                 if t >= step_times(i)
@@ -240,14 +280,16 @@ function main()
         if(switch_filter==0)
             % 原始估计器（直接估计）
             exp_spd = (exp_pos - exp_pos_last) / dt;
+            exp_spd = bound(exp_spd, 50); 
             err_pos = x1 - exp_pos;
             err_spd = x2 - exp_spd;
             exp_pos_last = exp_pos;
             exp_acc_ave = 0;
 
             exp_spd_compare = (exp_pos - exp_pos_last_compare) / dt;
-            err_pos_compare = x1 - exp_pos;
-            err_spd_compare = x2 - exp_spd_compare;
+            exp_spd_compare = bound(exp_spd_compare, 50);
+            err_pos_compare = x1_compare - exp_pos;
+            err_spd_compare = x2_compare - exp_spd_compare;
             exp_pos_last_compare = exp_pos;
             exp_acc_ave_compare = 0;
         else
@@ -267,21 +309,14 @@ function main()
             err_acc_compare = x3_compare - exp_acc_ave_compare;
         end
     
-        %外部扰动 f(t)
-        if(switch_force==0)
-            f_dist=0;
-        elseif(t<=T/5)
-            f_dist=-4;
-        elseif(T/5<t&&t<=2*T/5)
-            f_dist=8;
-        elseif(2*T/5<t&&t<=3*T/5)
-            f_dist=-12;
-        elseif(3*T/5<t&&t<=4*T/5)
-            f_dist=16;
+        % 外部扰动（N·m），峰值 1.5 = 21% 峰值转矩
+        if switch_force == 0
+            f_dist = 0;
         else
-            f_dist=-20;
+            seg = [-0.25, 0.50, -0.75, 1.00, -1.25];
+            idx = min(5, floor(t/(T/5)) + 1);
+            f_dist = seg(idx) + 0.25*sin(20*t);
         end
-        f_dist=f_dist+5*sin(20*t);
         
         
         %% PID对比
@@ -308,10 +343,10 @@ function main()
         % controler_Full_SMC()
     
         % ISMC 积分滑膜
-        % controler_ISMC
+        controler_ISMC
     
         % HONFITSMC 高阶非奇异快速积分终端滑模
-        controler_HON();
+        % controler_HON();
     
         % STASMC 超螺旋滑膜
         % controler_STASMC();
@@ -326,37 +361,69 @@ function main()
     
     
         %% --- D. 记录数据 ---
-        u=bound(u,u_max);
-    
+        % ---- 控制律输出的是"加速度"，换算成力矩 ----
+        a_cmd   = u;                                        % rad/s²，控制器输出
+        u_lim_k = T_peak * max(0.05, 1 - abs(x2)/w_max);    % 注意 max 下限，见 bug ②
+        tau_cmd = bound(J0 * a_cmd, u_lim_k);               % 加速度 → 力矩
+        history_ulim(k) = u_lim_k;
+
+        if switch_compare == 1
+            u_lim_c   = T_peak * max(0, 1 - abs(x2_compare)/w_max);
+            u_compare = bound(u_compare, u_lim_c);
+            history_ulim_compare(k) = u_lim_c;
+        end
+        history_u_compare(k) = u_compare;
+
+        % ---- 记录 ----
         history_x1(k) = x1;
         history_x1_compare(k) = x1_compare;
-        history_x_ave(k)=exp_pos_ave;
+        history_x_ave(k) = exp_pos_ave;
         history_x2(k) = x2;
         history_esp(k) = exp_pos;
         history_sigma(k) = sigma;
         history_f(k) = f_dist;
-        history_u(k)  = u;
-        
-        % 系统动力学更新
+        history_u(k) = u;
+
+        % ---- 同一个物理植物（两边完全一致）----
         x1_dot = x2;
-        x2_dot = u + f_dist;
-        % x2_dot = (u + f_dist - b_visc*x2 - F_c*sign(x2)) / J_real;  %实际云台模型仿真
+        x2_dot = (tau_cmd - b_visc*x2 - T_c*sign(x2) + f_dist) / J_real;
+        x1_dot_compare = x2_compare;
+        x2_dot_compare = (u_compare - b_visc*x2_compare - T_c*sign(x2_compare) + f_dist) / J_real;
 
-        x1_dot_compare=x2_compare;
-        x2_dot_compare=u_compare+f_dist;
-        
-        % 更新状态，进入下一个时间步
-        x1 = x1 + x1_dot * dt;
-        x2 = x2 + x2_dot * dt;
+        x1 = x1 + x1_dot*dt;
+        x2 = x2 + x2_dot*dt;
         x3 = x2_dot;
-
-        x1_compare = x1_compare + x1_dot_compare * dt;
-        x2_compare = x2_compare + x2_dot_compare * dt;
+        x1_compare = x1_compare + x1_dot_compare*dt;
+        x2_compare = x2_compare + x2_dot_compare*dt;
     
     end
 
-    fprintf('  u 饱和占比: %.1f%% | |u| 峰值 %.2f | 末段 std(u) %.4f\n', ...
-    100*mean(abs(history_u) >= 0.999*u_max), max(abs(history_u)), std(history_u(end-1000:end)));
+    overshoot = max(0, -min(history_x1));          % switch_track=0：参考恒为 0
+    fprintf('  超调 %.2f%% (%.4f rad)\n', 100*overshoot/abs(history_x1(1)), overshoot);
+    fprintf('  实际参数: u0=%.1f b0=%.1f c=%.1f L=%.1f n=%.1f\n', u0_HON, b0_HON, c_HON, L_HON, n_HON);
+    fprintf('  饱和占比 %.1f%% | 峰值力矩 %.2f N·m | 末段 std(u) %.4f | 峰值转速 %.2f rad/s (%.0f rpm)\n', ...
+        100*mean(abs(history_u) >= 0.995*T_peak), max(abs(history_u)), ...
+        std(history_u(end-1000:end)), max(abs(history_x2)), max(abs(history_x2))*60/(2*pi));
+
+    % ===== 控制器对比 =====
+    mH   = metrics(history_x1);
+    satH = 100*mean(abs(history_u) >= 0.995*history_ulim);
+    fprintf('\n===== 阶跃响应对比 =====\n');
+    fprintf('  HON : 捕获 %s | 超调 %5.2f%% | RMSE %.4f | 饱和 %5.1f%% | 峰值 %.2f N·m\n', ...
+        fmtc(mH.t_catch), mH.overshoot, mH.rmse, satH, max(abs(history_u)));
+    if switch_compare == 1
+        mP   = metrics(history_x1_compare);
+        satP = 100*mean(abs(history_u_compare) >= 0.995*history_ulim_compare);
+        fprintf('  PID : 捕获 %s | 超调 %5.2f%% | RMSE %.4f | 饱和 %5.1f%% | 峰值 %.2f N·m\n', ...
+            fmtc(mP.t_catch), mP.overshoot, mP.rmse, satP, max(abs(history_u_compare)));
+    end
+
+
+    fprintf('  x1(0)=%.4f | band=%.4f | J_real=%.3f | T_peak=%.2f | max|u|=%.3f\n', ...
+    history_x1(1), mH.band, J_real, T_peak, max(abs(history_u)));
+    fprintf('  物理下限 = %.4f s（若实测小于它，说明模型参数不对）\n', ...
+    2*sqrt((abs(history_x1(1))-mH.band)/(T_peak/J_real)));
+
 
     % 期望位置和实际位置对比
     draw_cur_target();
@@ -482,11 +549,11 @@ function main()
         % 需要额外时间收敛，收敛时间越长效果越好
         s0_HON = err_pos;
         func_HON_data = func_HON(s0_HON,err_spd,u0_HON,b0_HON,c0_HON);
-        func_HON_temp = func_HON_temp + func_HON_data * dt;
+        func_HON_temp = bound(func_HON_temp + func_HON_data * dt,v_env);
         s1_HON = err_spd + c_HON * s0_HON + func_HON_temp;
         sigma=s1_HON;
-        u = -(L_HON - exp_acc_ave + func_HON_data)/b_HON ...
-            -n_HON * sat(s1_HON,width) ...
+        u = -(-exp_acc_ave + func_HON_data)/b_HON ...
+            -(n_HON+L_HON) * sat(s1_HON,width) ...
             -lambda1_HON * power(abs(s1_HON), e_HON) * sign(s1_HON) ...
             -lambda2_HON * s1_HON;
     end
@@ -562,7 +629,7 @@ function main()
 
         % ===== 调试参数 =====
         change_rate = 10;       % 误差变化率阈值 (1/s)，超过视为剧烈瞬态
-        band_ratio  = 0.05;     % 相对带宽：5% × 参考峰值幅值
+        band_ratio  = 0.01;     % 相对带宽：5% × 参考峰值幅值
         hold_time   = 0.1;      % 连续进带保持时间 (s)
         jump_ratio  = 0.2;      % 参考跳变判定：|Δref| > 20% 峰值
 
@@ -817,5 +884,94 @@ function main()
         func3 = -value * value_dot * value_dot * power(1 + value * value, -1);
         data = func1 + func2 + func3;
     end
+
+    % 统一指标计算（输入位置序列，输出 struct）
+    function m = metrics(xs)
+        e = history_esp(:) - xs(:);
+        t = history_t(:);
+        A_ref = max(abs(history_esp));
+        if A_ref <= 0, A_ref = 1; end
+        m.band = 0.05 * A_ref;
+        nhold  = max(1, round(0.10 / dt));
+
+        ok = movsum(double(abs(e) < m.band), [nhold-1, 0]) == nhold;
+        j  = find(ok, 1, 'first');
+        if isempty(j)
+            m.t_catch = NaN;   seg = e;
+        else
+            m.t_catch = t(j - nhold + 1);
+            seg = e(t >= m.t_catch);
+        end
+        m.rmse = sqrt(mean(seg.^2));
+
+        if std(history_esp) < 1e-9        % 恒定参考时才有超调的定义
+            m.overshoot = 100 * max(0, -min(xs)) / abs(xs(1));
+        else
+            m.overshoot = NaN;
+        end
+    end
+
+    function s = fmtc(v)
+        if isnan(v), s = '  未进带 '; else, s = sprintf('%6.3f s', v); end
+    end
+
+    % 多阶跃指标（每段独立算调节时间与超调）
+    function m = metrics_step(xs)
+        e = history_esp(:) - xs(:);
+        t = history_t(:);
+        A_ref = max(abs(history_esp));  if A_ref <= 0, A_ref = 1; end
+        band  = 0.05 * A_ref;
+        nhold = max(1, round(0.10 / dt));
+
+        % 检出参考跳变（含 t=0 的起点）
+        dref = abs(diff([history_esp(1), history_esp(:)]));
+        jump = find(dref > 0.3 * A_ref);
+        seg0 = [1; jump(:)];
+        nseg = numel(seg0);
+        seg_val = history_esp(seg0);
+
+        Ts = nan(nseg,1);  OS = nan(nseg,1);
+
+        for ii = 1:nseg
+            i0 = seg0(ii);
+            if ii < nseg, i1 = seg0(ii+1) - 1; else, i1 = numel(e); end
+            if i1 <= i0, continue; end
+
+            % 调节时间：段内第一次连续进带
+            ok = movsum(double(abs(e(i0:i1)) < band), [nhold-1, 0]) == nhold;
+            j  = find(ok, 1, 'first');
+            if ~isempty(j)
+                Ts(ii) = t(i0 + j - nhold) - t(i0);
+            end
+
+            % 超调：沿本段运动方向越过目标的深度
+            if ii == 1, prev = xs(1); else, prev = seg_val(ii-1); end
+            dv  = seg_val(ii) - prev;
+            seg = xs(i0:i1);
+            if dv >= 0
+                OS(ii) = 100*max(0, max(seg) - seg_val(ii)) / max(abs(dv), eps);
+            else
+                OS(ii) = 100*max(0, seg_val(ii) - min(seg)) / max(abs(dv), eps);
+            end
+        end
+
+        m.t_all     = Ts;                          % 每段的调节时间
+        m.t_catch   = mean(Ts(~isnan(Ts)));        % 平均
+        m.overshoot = max(OS(~isnan(OS)));         % 最差
+        m.band      = band;
+
+        % RMSE：只统计各段进带之后
+        mask = true(size(e));
+        for ii = 1:nseg
+            if ~isnan(Ts(ii))
+                i0 = seg0(ii);
+                mask(i0 : min(numel(e), i0 + round(Ts(ii)/dt) - 1)) = false;
+            end
+        end
+        m.rmse = sqrt(mean(e(mask).^2));
+    end
+
+
+
 
 end
