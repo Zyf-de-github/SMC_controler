@@ -17,13 +17,13 @@ switch_track = signal.track_type;
 if switch_track == 1
 
     % 1：正弦连续信号
-    exp_pos = sin(t) + sin(t*2) + sin(t*3);
+    exp_pos = 0.2*sin(t) + 0.2*sin(t*2) + 0.2*sin(t*3);
 
 elseif switch_track == 2
 
     % 2：正弦阶跃信号
     period = 1;
-    range = 1;
+    range = 0.2;
 
     t_mod = mod(t + period/2, period) - period/2;
     exp_pos = range * sin(pi * t_mod / period);
@@ -33,23 +33,23 @@ elseif switch_track == 3
     % 3：变频变幅阶跃信号
     if t <= T/5
         period = 1/3;
-        range = 1;
+        range = 0.2;
 
     elseif T/5 < t && t <= 2*T/5
         period = 2/3;
-        range = 2;
+        range = 0.4;
 
     elseif 2*T/5 < t && t <= 3*T/5
         period = 1/3;
-        range = 1;
+        range = 0.2;
 
     elseif 3*T/5 < t && t <= 4*T/5
         period = 2/3;
-        range = 2;
+        range = 0.4;
 
     else
         period = 1/3;
-        range = 1;
+        range = 0.2;
     end
 
     t_mod = mod(t + period/2, period) - period/2;
@@ -62,8 +62,8 @@ elseif switch_track == 4
     step_times = [T/8, 2*T/8, 3*T/8, 4*T/8, ...
                   5*T/8, 6*T/8, 7*T/8, T];
 
-    step_vals = [1.0, 0.0, 1.0, 0.0, ...
-                 1.0, 0.0, 1.0, 0.0];
+    step_vals = [0.2, 0.0, 0.2, 0.0, ...
+                 0.2, 0.0, 0.2, 0.0];
 
     exp_pos = 0;
 

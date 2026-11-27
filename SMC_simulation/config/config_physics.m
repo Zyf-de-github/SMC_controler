@@ -3,11 +3,11 @@ function physics = config_physics()
     %% 电机参数
 
     physics.T_peak = 7.0;       % 峰值转矩 N*m
+    physics.T_stall = 13.4;      % 堵转转矩 N*m
 
     physics.n_max = 200;        % 最大转速 rpm
 
-    physics.w_max = ...
-        physics.n_max * 2*pi/60;
+    physics.w_max = physics.n_max * 2 * pi / 60;
 
     % 转动惯量
     physics.J0 = 0.02;          % 标称惯量

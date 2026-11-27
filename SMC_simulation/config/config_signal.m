@@ -11,7 +11,7 @@ function signal = config_signal()
     signal.track_type = 2;
 
     % 外部扰动开关
-    signal.disturbance_enable = 1;
+    signal.disturbance_enable = 0;
 
     % 滤波器开关
     signal.filter_enable = 0;

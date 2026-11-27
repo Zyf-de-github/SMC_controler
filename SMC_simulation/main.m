@@ -49,7 +49,7 @@ filter_cfg.enable = cfg.signal.filter_enable;
 % x2：速度
 % x3：加速度
 
-x.x1 = 1;
+x.x1 = 0;
 x.x2 = 0;
 x.x3 = 0;
 
@@ -100,8 +100,8 @@ for k = 1:N
     sigma = hon_debug.sigma;
 
     % 根据当前转速计算可用转矩
-    u_lim = physics.T_peak * max(0.05, 1 - abs(x.x2)/physics.w_max);
-
+    % u_lim = physics.T_peak * max(0.05, 1 - abs(x.x2)/physics.w_max); % 物理参数预估
+    u_lim = physics.T_stall * max(0.05, 1 - abs(x.x2)/physics.w_max);  % 根据DM4310性能图推断
     % 加速度指令转换为转矩指令
     tau_cmd = bound_local(physics.J0 * u, u_lim);
 
@@ -145,11 +145,13 @@ for k = 1:N
 end
 
 
+eva_delay = evaluation_delay(data.exp_pos_ave, data.pos, dt);
+eva_MAE = evaluation_MAE(data.exp_pos_ave, data.pos, eva_delay, dt);
 metrics = evaluate_performance(data);
 fprintf('\n');
 fprintf('========== HON 性能评价指标 ==========\n');
-fprintf('RMSE：                  %.8f\n', metrics.RMSE);
-fprintf('MAE：                   %.8f\n', metrics.MAE);
+fprintf('时延：                  %.8f\n', eva_delay);
+fprintf('MAE：                   %.8f\n', rad2deg(eva_MAE));
 fprintf('转矩饱和率：            %.4f %%\n', metrics.SaturationRatio);
 fprintf('平均绝对转矩：          %.8f N*m\n', metrics.MeanAbsTorque);
 fprintf('最大绝对转矩：          %.8f N*m\n', metrics.MaxAbsTorque);
@@ -166,62 +168,63 @@ fprintf('转矩接近限幅比例：      %.4f %%\n', metrics.NearSaturationRati
 figure('Name','HON模块化仿真结果', 'Position',[100 100 1000 750]);
 
 % 位置跟踪
-subplot(3,2,1);
-plot(data.time, data.ref_pos, 'r--', 'LineWidth',1.5);hold on;
-plot(data.time, data.pos, 'b-', 'LineWidth',1.5);
+subplot(1,1,1);
+plot(data.time, rad2deg(data.ref_pos), 'r--', 'LineWidth',1.5);hold on;
+plot(data.time, rad2deg(data.exp_pos_ave), 'Color', [0.5 0.5 0.5], 'LineWidth',1.5);hold on;
+plot(data.time, rad2deg(data.pos), 'b-', 'LineWidth',1.5);
 xlabel('Time (s)');
 ylabel('Position');
 title('位置跟踪');
-legend('参考位置','实际位置');
+legend('参考位置', '滤波后位置', '实际位置');
 grid on;
 
 
-% 速度
-subplot(3,2,2);
-plot(data.time, data.spd, 'LineWidth',1.5);
-xlabel('Time (s)');
-ylabel('Speed (rad/s)');
-title('速度响应');
-grid on;
-
-
-% 位置误差
-subplot(3,2,3);
-plot(data.time, data.err_pos, 'LineWidth',1.5);
-xlabel('Time (s)');
-ylabel('Position error');
-title('位置误差');
-grid on;
-
-
-% 滑模面
-subplot(3,2,4);
-plot(data.time, data.sigma, 'LineWidth',1.5);
-xlabel('Time (s)');
-ylabel('\sigma');
-title('滑模面');
-grid on;
-
-
-% 控制器加速度输出
-subplot(3,2,5);
-plot(data.time, data.u, 'LineWidth',1.5);
-xlabel('Time (s)');
-ylabel('Acceleration command');
-title('HON控制器输出');
-grid on;
-
-
-% 实际施加转矩
-subplot(3,2,6);
-plot(data.time, data.tau, 'LineWidth',1.5);hold on;
-plot(data.time, data.tau_limit, 'r--');
-plot(data.time, -data.tau_limit, 'r--');
-xlabel('Time (s)');
-ylabel('Torque (N*m)');
-title('实际转矩与限幅');
-legend('实际转矩','转矩上限','转矩下限');
-grid on;
+% % 速度
+% subplot(3,2,2);
+% plot(data.time, data.spd, 'LineWidth',1.5);
+% xlabel('Time (s)');
+% ylabel('Speed (rad/s)');
+% title('速度响应');
+% grid on;
+% 
+% 
+% % 位置误差
+% subplot(3,2,3);
+% plot(data.time, data.err_pos, 'LineWidth',1.5);
+% xlabel('Time (s)');
+% ylabel('Position error');
+% title('位置误差');
+% grid on;
+% 
+% 
+% % 滑模面
+% subplot(3,2,4);
+% plot(data.time, data.sigma, 'LineWidth',1.5);
+% xlabel('Time (s)');
+% ylabel('\sigma');
+% title('滑模面');
+% grid on;
+% 
+% 
+% % 控制器加速度输出
+% subplot(3,2,5);
+% plot(data.time, data.u, 'LineWidth',1.5);
+% xlabel('Time (s)');
+% ylabel('Acceleration command');
+% title('HON控制器输出');
+% grid on;
+% 
+% 
+% % 实际施加转矩
+% subplot(3,2,6);
+% plot(data.time, data.tau, 'LineWidth',1.5);hold on;
+% plot(data.time, data.tau_limit, 'r--');
+% plot(data.time, -data.tau_limit, 'r--');
+% xlabel('Time (s)');
+% ylabel('Torque (N*m)');
+% title('实际转矩与限幅');
+% legend('实际转矩','转矩上限','转矩下限');
+% grid on;
 
 
 

@@ -62,9 +62,8 @@ if ~filter_cfg.enable
     % 原代码关闭滤波时，参考加速度为0
     data.exp_acc_ave = 0;
 
-    % 保留原代码行为：关闭滤波时不更新滤波器位置和速度状态
-    data.exp_pos_ave = state.exp_pos_ave;
-    data.exp_spd_ave = state.exp_spd_ave;
+    data.exp_pos_ave = exp_pos;
+    data.exp_spd_ave = exp_spd;
 
 %% 滤波器开启
 else

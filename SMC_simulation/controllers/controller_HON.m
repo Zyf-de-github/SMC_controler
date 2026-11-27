@@ -11,8 +11,8 @@ function controller = controller_HON(physics)
 % [output,state,debug] = controller.step(input,state,dt);
 
     % 1. 控制器参数
-    param.u0 = 200;
-    param.b0 = 9;
+    param.u0 = 65;
+    param.b0 = 4;
 
     param.L = physics.d_acc + 10;
     param.n = 0.3;
@@ -76,7 +76,7 @@ function controller = controller_HON(physics)
         sigma = s1_HON;
 
         % 控制律
-        u = -(-exp_acc_ave + func_HON_data) / param.b ...
+        u = -(param.c * err_spd -exp_acc_ave + func_HON_data) / param.b ...
             -(param.n + param.L) * sat_local(s1_HON, param.width) ...
             -param.lambda1 * power(abs(s1_HON), param.e) * sign(s1_HON) ...
             -param.lambda2 * s1_HON;
