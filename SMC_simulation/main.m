@@ -144,14 +144,25 @@ for k = 1:N
 
 end
 
+if cfg.signal.filter_enable == 1
+    eva_delay = evaluation_delay(data.exp_pos_ave, data.pos, dt);
+    eva_MAE = evaluation_MAE(data.exp_pos_ave, data.pos, eva_delay, dt);
+    [eva_step_t,eva_step_MAR] = evaluation_step_MAE(data.exp_pos_ave, data.pos, dt);
+else
+    eva_delay = evaluation_delay(data.ref_pos, data.pos, dt);
+    eva_MAE = evaluation_MAE(data.ref_pos, data.pos, eva_delay, dt);
+    [eva_step_t,eva_step_MAR] = evaluation_step_MAE(data.ref_pos, data.pos, dt);
+end
 
-eva_delay = evaluation_delay(data.exp_pos_ave, data.pos, dt);
-eva_MAE = evaluation_MAE(data.exp_pos_ave, data.pos, eva_delay, dt);
 metrics = evaluate_performance(data);
 fprintf('\n');
 fprintf('========== HON 性能评价指标 ==========\n');
 fprintf('时延：                  %.8f\n', eva_delay);
-fprintf('MAE：                   %.8f\n', rad2deg(eva_MAE));
+fprintf('时延后平均MAE：         %.8f\n', rad2deg(eva_MAE));
+fprintf('\n');
+fprintf('平均收敛时间t：         %.8f\n', eva_step_t);
+fprintf('去阶跃平均MAE：         %.8f\n', rad2deg(eva_step_MAR));
+fprintf('\n');
 fprintf('转矩饱和率：            %.4f %%\n', metrics.SaturationRatio);
 fprintf('平均绝对转矩：          %.8f N*m\n', metrics.MeanAbsTorque);
 fprintf('最大绝对转矩：          %.8f N*m\n', metrics.MaxAbsTorque);
@@ -169,16 +180,17 @@ figure('Name','HON模块化仿真结果', 'Position',[100 100 1000 750]);
 
 % 位置跟踪
 subplot(1,1,1);
+% subplot(3,2,1);
 plot(data.time, rad2deg(data.ref_pos), 'r--', 'LineWidth',1.5);hold on;
-plot(data.time, rad2deg(data.exp_pos_ave), 'Color', [0.5 0.5 0.5], 'LineWidth',1.5);hold on;
-plot(data.time, rad2deg(data.pos), 'b-', 'LineWidth',1.5);
+plot(data.time, rad2deg(data.pos), 'b-', 'LineWidth',1.5);hold on;
+plot(data.time, rad2deg(data.exp_pos_ave), 'Color', [0.5 0.5 0.5], 'LineWidth',1.5);
 xlabel('Time (s)');
 ylabel('Position');
 title('位置跟踪');
-legend('参考位置', '滤波后位置', '实际位置');
+legend('参考位置', '实际位置', '滤波后位置');
 grid on;
 
-
+% 
 % % 速度
 % subplot(3,2,2);
 % plot(data.time, data.spd, 'LineWidth',1.5);

@@ -20,7 +20,6 @@ function delay_sec = evaluation_delay(ref, sig, dt)
     if numel(ref) ~= numel(sig)
         error('ref 与 sig 长度必须一致（当前 %d vs %d）', numel(ref), numel(sig));
     end
-    N = numel(ref);
 
     % ---- 去均值，避免直流分量主导互相关 ----
     ref = ref - mean(ref);

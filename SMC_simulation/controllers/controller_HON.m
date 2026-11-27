@@ -11,18 +11,18 @@ function controller = controller_HON(physics)
 % [output,state,debug] = controller.step(input,state,dt);
 
     % 1. 控制器参数
-    param.u0 = 65;
-    param.b0 = 4;
+    param.u0 = 300;
+    param.b0 = 20;
 
-    param.L = physics.d_acc + 10;
+    param.L = physics.d_acc + 800;
     param.n = 0.3;
 
-    param.lambda1 = 0.5;
-    param.lambda2 = 0.1;
+    param.lambda1 = 50;
+    param.lambda2 = 5;
 
-    param.c = 10;
+    param.c = 200;
 
-    param.width = 0.05;
+    param.width = 1;
     param.b = 1;
     param.e = 0.8;
     param.c0 = 0.8;

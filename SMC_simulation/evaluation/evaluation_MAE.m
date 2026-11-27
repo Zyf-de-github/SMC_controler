@@ -5,7 +5,7 @@ function mae = evaluation_MAE(ref, sig, delay_sec, dt)
 % 输出: mae 有效点上的平均绝对误差
 
     err_thresh = 0.2;    % 只统计 |err| < 该值的点
-    show_plot  = 1;      % 1 画图，0 不画
+    show_plot  = 0;      % 1 画图，0 不画
 
     d = round(delay_sec / dt);        % 时延换算成样本数
     if d < 0, d = -d; [ref, sig] = deal(sig, ref); end
@@ -21,21 +21,21 @@ function mae = evaluation_MAE(ref, sig, delay_sec, dt)
     mae   = mean(err(valid));
 
     % ---- 画图 ----
-    if show_plot
+    if show_plot == 1
         t = (0:numel(err)-1) * dt;
         figure;
 
         subplot(2,1,1);
-        plot(t, r, 'r--', 'LineWidth', 1.2); hold on;
-        plot(t, s, 'b-',  'LineWidth', 1.2);
-        grid on; ylabel('Position');
+        plot(t, rad2deg(r), 'r--', 'LineWidth', 1.2); hold on;
+        plot(t, rad2deg(s), 'b-',  'LineWidth', 1.2);
+        grid on; ylabel('Position (°)');
         legend('ref（对齐后）', 'sig', 'Location', 'best');
-        title(sprintf('补偿 %.4f s 后的波形，MAE = %.4f', delay_sec, mae));
+        title(sprintf('补偿 %.3f s 后的波形，MAE = %.4f', delay_sec, mae));
 
         subplot(2,1,2);
-        plot(t, r - s, 'b-', 'LineWidth', 1.0); hold on;
+        plot(t, rad2deg(r - s), 'b-', 'LineWidth', 1.0); hold on;
         plot(t(~valid), r(~valid) - s(~valid), 'r.', 'MarkerSize', 8);
         yline( err_thresh, 'k--'); yline(-err_thresh, 'k--');
-        grid on; xlabel('Time (s)'); ylabel('ref - sig');
+        grid on; xlabel('Time (s)'); ylabel('ref - sig (°)');
     end
 end

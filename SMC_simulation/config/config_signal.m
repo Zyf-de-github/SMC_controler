@@ -8,10 +8,10 @@ function signal = config_signal()
     % 2: 正弦阶跃信号
     % 3: 变频变幅阶跃信号
     % 4: 方波阶跃测试信号
-    signal.track_type = 2;
+    signal.track_type = 3;
 
     % 外部扰动开关
-    signal.disturbance_enable = 0;
+    signal.disturbance_enable = 1;
 
     % 滤波器开关
     signal.filter_enable = 0;
