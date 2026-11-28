@@ -73,6 +73,13 @@ elseif switch_track == 4
         end
     end
 
+elseif switch_track == 5
+
+    if sin(2 * pi * t / (2 * period)) >= 0
+        exp_pos = range;  
+    else 
+        exp_pos = -range;
+    end
 else
 
     % 0 或其他未定义模式：关闭激励

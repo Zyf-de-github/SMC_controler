@@ -18,7 +18,7 @@ function [t_mean, mae] = evaluation_step_MAE(ref, sig, dt)
 
     % ---- 可调参数 ----
     band_ratio = 0.05;      % 收敛带宽：5% × 阶跃幅值
-    hold_s     = 0.002;     % 连续进带保持时间（s）
+    hold_s     = 0.05;     % 连续进带保持时间（s）
     jump_ratio = 0.30;      % 阶跃检测阈值
 
     % ---- 输入整理 ----

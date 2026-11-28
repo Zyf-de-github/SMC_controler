@@ -14,7 +14,7 @@ function controller = controller_HON(physics)
     param.u0 = 300;
     param.b0 = 20;
 
-    param.L = physics.d_acc + 800;
+    param.L = physics.d_acc + 400;
     param.n = 0.3;
 
     param.lambda1 = 50;
@@ -22,7 +22,7 @@ function controller = controller_HON(physics)
 
     param.c = 200;
 
-    param.width = 1;
+    param.width = 10;
     param.b = 1;
     param.e = 0.8;
     param.c0 = 0.8;
