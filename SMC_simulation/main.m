@@ -61,9 +61,16 @@ for i = 1:2
         test_controller = controller_PID(physics);
         test_state = test_controller.init_state();
     else
-        test_controller = controller_HON(physics);
+        % test_controller = controller_HON(physics);
+        % test_state = test_controller.init_state();
+
+        test_controller = controller_ISMC(physics);
         test_state = test_controller.init_state();
-        % test_controller = controller_ISMC(physics);
+
+        % test_controller = controller_NFTSMC(physics);
+        % test_state = test_controller.init_state();
+
+        % test_controller = controller_TSMC(physics);
         % test_state = test_controller.init_state();
     end
     

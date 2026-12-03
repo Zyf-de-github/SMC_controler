@@ -11,12 +11,11 @@ function controller = controller_ISMC(physics)
 % output 字段：u（加速度指令 rad/s^2）
 
     % 1. 控制器参数
-    param.c      = 40;                     % 滑模面斜率，与 HON 的 c 对齐
-    param.c2     = 130;                     % 积分项增益
+    param.c      = 40;                      % 收敛比例项（越大收敛越快，但是可能超调）
+    param.c2     = 250;                     % 积分项增益（抗扰项，抵抗震动）
     param.rho    = physics.d_acc + 400;     % 切换增益，须大于扰动上界 d_acc
-    param.width  = 10;                       % 边界层厚度
-    param.z_max  = 10;                       % 积分限幅（抗饱和），inf 关闭
-    param.use_ff = 0;                       % 1: 加参考加速度前馈 / 0: 原版
+    param.width  = 10;                      % 边界层厚度
+    param.z_max  = 10;                      % 积分限幅（抗饱和），inf 关闭
 
     % 2. 控制器基本信息
     controller.name  = 'ISMC';
@@ -40,7 +39,6 @@ function controller = controller_ISMC(physics)
 
         err_pos = input.err_pos;
         err_spd = input.err_spd;
-        exp_acc = input.exp_acc_ave;
 
         % 线性滑模面
         sigma = err_spd + param.c * err_pos;
@@ -52,11 +50,7 @@ function controller = controller_ISMC(physics)
         % 切换项（原版用 sign，此处用边界层平滑）
         u1 = param.rho * sat_local(s, param.width);
         % ---- 控制律 ----
-        if param.use_ff == 1
-            u = exp_acc - (u1 + u2);       % 带参考前馈
-        else
-            u = -(u1 + u2);                % 与原 SMC.m 完全一致
-        end
+        u = -(u1 + u2);
 
         output.u = u;
 

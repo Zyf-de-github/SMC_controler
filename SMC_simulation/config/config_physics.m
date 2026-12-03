@@ -3,7 +3,7 @@ function physics = config_physics()
     %% 电机参数
 
     physics.T_peak = 7.0;       % 峰值转矩 N*m
-    physics.T_stall = 13.4;      % 堵转转矩 N*m
+    physics.T_stall = 7.5;      % 堵转转矩 N*m
 
     physics.n_max = 200;        % 最大转速 rpm
 

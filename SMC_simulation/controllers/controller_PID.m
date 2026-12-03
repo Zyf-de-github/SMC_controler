@@ -11,10 +11,10 @@ function controller = controller_PID(physics)
 % output 字段：u（加速度指令 rad/s^2）
 
     % 1. 控制器参数
-    param.Kp    = 3500;     % 位置增益
-    param.Ki    = 0;       % 积分增益
+    param.Kp    = 3200;     % 位置增益
+    param.Ki    = 10;       % 积分增益
     param.Kd    = 100;      % 速度（微分）增益
-    param.z_max = 2;        % 积分限幅（抗饱和）
+    param.z_max = 100;        % 积分限幅（抗饱和）
 
     % 2. 控制器基本信息
     controller.name  = 'PID';
