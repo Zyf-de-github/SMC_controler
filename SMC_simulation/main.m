@@ -58,22 +58,28 @@ for i = 1:2
     rng(1); % 随机数
 
     if i==1
-        test_controller = controller_PID(physics);
-        test_state = test_controller.init_state();
-    else
         % test_controller = controller_HON(physics);
-        % test_state = test_controller.init_state();
 
         test_controller = controller_ISMC(physics);
-        test_state = test_controller.init_state();
 
         % test_controller = controller_NFTSMC(physics);
-        % test_state = test_controller.init_state();
 
         % test_controller = controller_TSMC(physics);
-        % test_state = test_controller.init_state();
+
+        % test_controller = controller_PID(physics);
+    else
+        % test_controller = controller_HON(physics);
+
+        % test_controller = controller_ISMC(physics);
+
+        test_controller = controller_NFTSMC(physics);
+
+        % test_controller = controller_TSMC(physics);
+
     end
     
+    test_state = test_controller.init_state();
+
     filter_state.exp_pos_last = 0;
     filter_state.exp_pos_ave  = 0;
     filter_state.exp_spd_ave  = 0;
@@ -178,16 +184,16 @@ end
 metrics = evaluate_performance(data);
 fprintf('\n');
 fprintf('========== HON 性能评价指标 ==========\n');
-fprintf('时延：                  %.8f\n', eva_delay);
-fprintf('时延后平均MAE：         %.8f\n', rad2deg(eva_MAE));
+fprintf('时延：                  %.3f\n', eva_delay);
+fprintf('时延后平均MAE：         %.3f\n', rad2deg(eva_MAE));
 fprintf('\n');
-fprintf('平均收敛时间t：         %.8f\n', eva_step_t);
-fprintf('去阶跃平均MAE：         %.8f\n', rad2deg(eva_step_MAR));
+fprintf('平均收敛时间t：         %.3f\n', eva_step_t);
+fprintf('去阶跃平均MAE：         %.3f\n', rad2deg(eva_step_MAR));
 fprintf('\n');
-fprintf('转矩饱和率：            %.4f %%\n', metrics.SaturationRatio);
-fprintf('平均绝对转矩：          %.8f N*m\n', metrics.MeanAbsTorque);
-fprintf('最大绝对转矩：          %.8f N*m\n', metrics.MaxAbsTorque);
-fprintf('转矩接近限幅比例：      %.4f %%\n', metrics.NearSaturationRatio);
+fprintf('转矩饱和率：            %.3f %%\n', metrics.SaturationRatio);
+fprintf('平均绝对转矩：          %.3f N*m\n', metrics.MeanAbsTorque);
+fprintf('最大绝对转矩：          %.3f N*m\n', metrics.MaxAbsTorque);
+fprintf('转矩接近限幅比例：      %.3f %%\n', metrics.NearSaturationRatio);
 
 % fprintf('最大位置绝对值：%.6f\n', max(abs(data.pos)));
 % fprintf('最大速度绝对值：%.6f rad/s\n', max(abs(data.spd)));
@@ -202,8 +208,8 @@ if cfg.debug.switch==0
     % 位置跟踪
     subplot(1,1,1);
     plot(data.time, rad2deg(data.ref_pos), 'r--', 'LineWidth',1.5);hold on;
-    plot(data.time, rad2deg(data.pos_cmp), 'g--', 'LineWidth',1.5);hold on;
-    plot(data.time, rad2deg(data.pos), 'b-', 'LineWidth',1.5);hold on;
+    plot(data.time, rad2deg(data.pos_cmp), 'Color', [0.3 0.6 0.3], 'LineWidth',1.5);hold on;
+    plot(data.time, rad2deg(data.pos), 'Color', [0.1 0.6 0.8], 'LineWidth',1.5);hold on;
     plot(data.time, rad2deg(data.exp_pos_ave), 'Color', [0.5 0.5 0.5], 'LineWidth',1.5);
     xlabel('Time (s)');
     ylabel('角度');
@@ -216,8 +222,8 @@ else
     % 位置跟踪
     subplot(3,2,1);
     plot(data.time, rad2deg(data.ref_pos), 'r--', 'LineWidth',1.5);hold on;
-    plot(data.time, rad2deg(data.pos_cmp), 'g--', 'LineWidth',1.5);hold on;
-    plot(data.time, rad2deg(data.pos), 'b-', 'LineWidth',1.5);hold on;
+    plot(data.time, rad2deg(data.pos_cmp), 'Color', [0.3 0.6 0.3], 'LineWidth',1.5);hold on;
+    plot(data.time, rad2deg(data.pos), 'Color', [0.1 0.6 0.8], 'LineWidth',1.5);hold on;
     plot(data.time, rad2deg(data.exp_pos_ave), 'Color', [0.5 0.5 0.5], 'LineWidth',1.5);
     xlabel('Time (s)');
     ylabel('角度');

@@ -56,10 +56,10 @@ function controller = controller_ISMC(physics)
 
         % 调试信息
         debug.sigma = sigma;
-        debug.s     = s;
-        debug.u1    = u1;
-        debug.u2    = u2;
-        debug.z     = state.z;
+        % debug.s     = s;
+        % debug.u1    = u1;
+        % debug.u2    = u2;
+        % debug.z     = state.z;
     end
 
 end

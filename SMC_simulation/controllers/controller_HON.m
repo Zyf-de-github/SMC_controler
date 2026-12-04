@@ -85,10 +85,10 @@ function controller = controller_HON(physics)
         output.u = u;
 
         % 调试信息
-        debug.s0_HON = s0_HON;
-        debug.func_HON_data = func_HON_data;
-        debug.func_HON_temp = state.func_HON_temp;
-        debug.s1_HON = s1_HON;
+        % debug.s0_HON = s0_HON;
+        % debug.func_HON_data = func_HON_data;
+        % debug.func_HON_temp = state.func_HON_temp;
+        % debug.s1_HON = s1_HON;
         debug.sigma = sigma;
 
     end

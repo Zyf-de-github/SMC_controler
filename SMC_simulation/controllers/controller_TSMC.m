@@ -63,9 +63,9 @@ function controller = controller_TSMC(physics)
 
         % 调试信息
         debug.sigma = sigma;
-        debug.u_eq  = u_eq;
-        debug.u_n   = u_n;
-        debug.lam   = lam;
+        % debug.u_eq  = u_eq;
+        % debug.u_n   = u_n;
+        % debug.lam   = lam;
     end
 
 end

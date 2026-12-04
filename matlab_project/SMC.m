@@ -558,6 +558,16 @@ function main()
             -lambda2_HON * s1_HON;
     end
 
+    function controler_MFTSMC()
+        sigma = err_pos + sig(gamma,err_pos)/alpha + sig(p/q,err_spd)/beta;
+        u_eq = -(1 + sig(gamma-1,err_pos) * gamma / alpha) * sig(2-p/q,err_spd) * beta *q /p;
+        u_re = -(eta + rho) * sign(sigma);
+        u = exp_acc_ave u_eq + u_re;
+    end
+
+    function data = sig(a,b)
+        data = power(abs(b), a) * sign(b);
+    end
     % STASMC 超螺旋滑膜
     function controler_STASMC()
             sigma = err_spd + c_STA * err_pos;

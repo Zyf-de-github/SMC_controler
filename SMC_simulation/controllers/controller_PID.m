@@ -55,10 +55,6 @@ function controller = controller_PID(physics)
 
         % 调试信息
         debug.sigma = 0;
-        debug.s     = 0;
-        debug.u1    = 0;
-        debug.u2    = 0;
-        debug.z     = 0;
     end
 
 end
